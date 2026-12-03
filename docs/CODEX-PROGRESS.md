@@ -271,3 +271,15 @@ Theo tài khoản FTP được người dùng cung cấp, chuyển workflow từ
 - Git trước phase: main và remote main cùng c285ee1. Stage đúng ba tệp app, tests/workflows.php và phần checkpoint mới; giữ nguyên thay đổi local có sẵn của layout, club-theme.css và checkpoint production smoke cũ. Commit dùng [skip ci] để không tự deploy.
 - Unknown/blocker: không có blocker local; chưa xác minh production trong phase này.
 - Hành động tiếp theo: sau khi người dùng duyệt deploy, triển khai commit mới và smoke test hai chức năng trên hosting. Không tự bắt đầu phase deploy.
+
+
+## 2026-12-02 — Deploy 09:30 và lưu toàn bộ lên GoDaddy (đang xác minh Admin)
+
+- Mục tiêu: deploy chính xác 0cdbcd36813888c89b1717d87948c8909076b01d và kiểm thử hai chức năng trên hosting.
+- Hoàn tất: xác minh remote main tại đúng SHA trước dispatch; GitHub Actions workflow_dispatch run 47000207593, job 143890456375 completed/success. PHP lint, allowlist validation và FTPS upload 34 tệp PASS. Upload giữ cấu hình server và uploads. Không đổi source/schema trong phase này.
+- Public smoke đã chạy: home, matches, statistics, login HTTP 200, không có Fatal error/Uncaught/Warning trong phản hồi.
+- Admin smoke: PENDING; script chỉ đọc var/deploy-bulk-20261202/read-only-smoke.cjs chờ đăng nhập Admin trong Edge, process 1748. Lần mở trước đóng trước đăng nhập. Không có dữ liệu thử được tạo.
+- Automatic approval review từ chối script tạo/xóa trận Completed tạm cùng thống kê vì yêu cầu deploy/kiểm tra chưa cho phép rõ thao tác production đó. Đã hỏi người dùng cho phép riêng; chưa thử chạy lại kịch bản ghi dữ liệu. Kiểm tra chỉ đọc tiếp tục độc lập.
+- Build Release: NOT_APPLICABLE cho PHP. Regression/integration local không chạy lại vì chỉ deploy đúng commit đã qua 293 checks; hosting authenticated functionality PENDING. Không chạy SQL hoặc thay dữ liệu production.
+- Git: chỉ bổ sung checkpoint này; các thay đổi local có sẵn ở layout, club-theme.css và checkpoint production cũ được giữ nguyên. Checkpoint deploy được commit/push riêng với [skip ci]; kiểm thử Admin chưa hoàn tất.
+- Chính xác bước tiếp: người dùng đăng nhập Edge để xác minh mặc định 09:30 và nút Lưu toàn bộ. Chỉ thực thi tạo/lưu/xóa trận TEST nếu nhận cho phép cụ thể; ghi kết quả cuối cùng rồi commit/push checkpoint [skip ci].
