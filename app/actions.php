@@ -72,6 +72,45 @@ function handle_action(): void {
         run('UPDATE users SET password_hash=? WHERE id=?',[password_hash($password,PASSWORD_DEFAULT),$user['id']]); session_regenerate_id(true); flash('Đã đổi mật khẩu.'); redirect('account');
     }
     require_admin();
+    if ($action==='stats-all') {
+        $mid = number_input('match_id', 2147483647);
+        $rows = $_POST['players'] ?? null;
+        if (!is_array($rows) || !$rows) throw new DomainException('Không có thống kê cầu thủ để lưu.');
+        // A row Save button submits only that player's values for persistence.
+        if (isset($_POST['player_id'])) {
+            $pid = number_input('player_id', 2147483647);
+            if (!isset($rows[$pid])) throw new DomainException('Không tìm thấy thống kê cầu thủ.');
+            $rows = [$pid => $rows[$pid]];
+        }
+        $validated = [];
+        foreach ($rows as $pid => $row) {
+            if (!ctype_digit((string)$pid) || (int)$pid < 1 || (int)$pid > 2147483647 || !is_array($row)) {
+                throw new DomainException('Cầu thủ không hợp lệ.');
+            }
+            foreach (['goals', 'assists'] as $field) {
+                $value = $row[$field] ?? null;
+                if (!is_string($value) || !preg_match('/^[0-9]{1,3}$/D', $value)) {
+                    throw new DomainException('Bàn thắng và kiến tạo phải là số nguyên từ 0 đến 999.');
+                }
+            }
+            $validated[(int)$pid] = [(int)$row['goals'], (int)$row['assists']];
+        }
+        $pdo->beginTransaction();
+        try {
+            $m = one('SELECT id,status FROM matches WHERE id=? FOR UPDATE', [$mid]);
+            if (!$m || $m['status'] !== 'Completed') throw new DomainException('Chỉ nhập thống kê sau khi trận đấu đã hoàn thành.');
+            foreach ($validated as $pid => $values) {
+                if (!one('SELECT id FROM players WHERE id=?', [$pid])) throw new DomainException('Không tìm thấy cầu thủ.');
+                run('INSERT INTO player_match_stats(match_id,player_id,goals,assists,updated_by) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE goals=VALUES(goals),assists=VALUES(assists),updated_by=VALUES(updated_by),updated_at=CURRENT_TIMESTAMP', [$mid, $pid, $values[0], $values[1], $user['id']]);
+            }
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
+        flash('Đã lưu thống kê cho '.count($validated).' cầu thủ.');
+        redirect('admin-stats', ['id' => $mid]);
+    }
     if ($action==='save-player') {
         $id=number_input('id',2147483647); $old=$id?one('SELECT * FROM players WHERE id=?',[$id]):null;
         if ($id && !$old) throw new DomainException('Không tìm thấy cầu thủ.');

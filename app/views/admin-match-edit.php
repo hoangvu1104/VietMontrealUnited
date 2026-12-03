@@ -6,7 +6,7 @@ $videos = $id ? match_highlights($id) : [];
 if ($error && ($_POST['action'] ?? '') === 'save-match') $m = array_replace($m, $_POST);
 ?>
 <section class="panel"><div class="section-heading"><h2><?= $id?'Edit match':'Create a match' ?></h2><a href="<?= url('admin-matches') ?>">← All matches</a></div><form method="post"><?= csrf() ?><input type="hidden" name="action" value="save-match"><input type="hidden" name="id" value="<?= $id ?>"><div class="form-grid"><?php
-field('Ngày thi đấu','match_date',$m['match_date'] ?? date('Y-m-d'),'date'); field('Giờ thi đấu (America/Toronto)','match_time',substr($m['match_time'] ?? '20:00',0,5),'time');
+field('Ngày thi đấu','match_date',$m['match_date'] ?? date('Y-m-d'),'date'); field('Giờ thi đấu (America/Toronto)','match_time',substr($m['match_time'] ?? '09:30',0,5),'time');
 field('Đối thủ','opponent_name',$m['opponent_name'] ?? '','text',true,'maxlength="120"');
 select_field('Sân nhà / khách','home_away',['Home'=>'Home','Away'=>'Away'],$m['home_away'] ?? 'Home'); select_field('Trạng thái','status',array_combine(['Upcoming','Completed','Cancelled','Postponed'],['Upcoming','Completed','Cancelled','Postponed']),$m['status'] ?? 'Upcoming');
 field('Bàn thắng đội mình (khi Completed)','our_score',$m['our_score'] ?? '','number',false,'min="0" max="999"'); field('Bàn thắng đối thủ (khi Completed)','opponent_score',$m['opponent_score'] ?? '','number',false,'min="0" max="999"');

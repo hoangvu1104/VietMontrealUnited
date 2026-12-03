@@ -259,3 +259,15 @@ Theo tài khoản FTP được người dùng cung cấp, chuyển workflow từ
 - Smoke test công khai trên cả hai trận Completed trả HTTP 200. Trận ID 2 hiển thị tỉ số 3–6 và ba clip. Các URL MP4 trả HTTP 206 với kiểu `video/mp4` khi kiểm tra range. Trận ID 1 hiển thị tỉ số 0–6 và mục highlight ở trạng thái chưa có clip. Cả hai trang đều ẩn Match squad và bốn nhóm xác nhận.
 - Chỉ checkpoint này thay đổi trong phase. Git main trước phase ở `c856748`. Commit tài liệu dùng `[skip ci]`. Checkpoint kiểm thử Admin của phase trước và các thay đổi local trong layout, CSS nằm ngoài commit tài liệu.
 - Đã hoàn tất kiểm tra được yêu cầu. Không có bước tiếp theo cần thiết cho thay đổi hiển thị này.
+
+
+## 2026-12-02 — Giờ mặc định 09:30 và lưu toàn bộ thống kê
+
+- Mục tiêu/phase: hoàn tất đúng hai yêu cầu; không thay schema, dữ liệu production hoặc triển khai hosting.
+- Tạo trận mặc định 09:30 (America/Toronto); sửa trận giữ giờ đã lưu và vẫn cho phép chọn giờ khác. Tệp: app/views/admin-match-edit.php.
+- Admin Stats có Lưu toàn bộ trên/dưới danh sách, giữ Save từng dòng. POST stats-all qua CSRF và require_admin; kiểm tra match Completed, player tồn tại, goals/assists nguyên 0–999. Khóa matches trong transaction, upsert player_match_stats theo match_id/player_id và ghi updated_by; rollback toàn bộ nếu một hàng lỗi. Attendance và tự khai thống kê của Player giữ luồng cũ. Tệp: app/actions.php, app/views/admin-match-data.php.
+- Kiểm chứng: 35 PHP lint PASS; 293 HTTP regression checks PASS (tests/workflows.php), gồm lưu nhiều cầu thủ, quyền/CSRF, số không hợp lệ, rollback khi player không tồn tại, Save một hàng, chặn trận chưa Completed. Edge headless PASS giờ mặc định, lưu nhiều hàng và Save một hàng; ảnh desktop/mobile ở var/match-default-bulk-test/. Database riêng vmu_bulk_test trên MariaDB port 3318; bản sao runtime riêng port 8798. Không sử dụng database thật. git diff --check PASS.
+- Build Release: NOT_APPLICABLE (PHP không có bước compile). Unit suite độc lập: NOT_RUN (không có cấu hình suite); regression/integration HTTP và smoke Edge đã thực thi. Chưa kiểm tra trên hosting. Bootstrap MariaDB tạo data thành công, đăng ký Windows service thất bại do quyền; test chạy process riêng, không tạo service.
+- Git trước phase: main và remote main cùng c285ee1. Stage đúng ba tệp app, tests/workflows.php và phần checkpoint mới; giữ nguyên thay đổi local có sẵn của layout, club-theme.css và checkpoint production smoke cũ. Commit dùng [skip ci] để không tự deploy.
+- Unknown/blocker: không có blocker local; chưa xác minh production trong phase này.
+- Hành động tiếp theo: sau khi người dùng duyệt deploy, triển khai commit mới và smoke test hai chức năng trên hosting. Không tự bắt đầu phase deploy.

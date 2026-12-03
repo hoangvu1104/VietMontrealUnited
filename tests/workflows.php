@@ -64,6 +64,8 @@ check(!array_diff($formNames[1],['csrf','action','id','full_name','jersey_number
 $pclient=new Client(); $pclient->login('workflow_test','Workflow123!');
 [$code]=$pclient->request('admin-players'); check($code===403,'Player direct admin route forbidden');
 [$code]=$pclient->request('home',$player); check($code===403,'Player forged admin action forbidden');
+[$code,$body]=$admin->request('admin-match-edit');
+check(str_contains($body,'name="match_time" value="09:30"'),'New match defaults to 09:30');
 $match=['action'=>'save-match','id'=>0,'match_date'=>date('Y-m-d',time()+86400),'match_time'=>'18:30','opponent_name'=>'Workflow FC','home_away'=>'Away','status'=>'Upcoming','our_score'=>'','opponent_score'=>''];
 [$code]=$admin->request('admin-match-edit',$match); check($code===302,'Admin creates match');
 $mid=(int)one("SELECT id FROM matches WHERE opponent_name='Workflow FC'")['id'];
@@ -105,6 +107,28 @@ $rank=array_column(rankings(),null,'id')[$pid]; check((int)$rank['played']===1 &
 [$code]=$admin->request('admin-stats',array_replace($stats,['player_id'=>$pid,'goals'=>'3']),['id'=>$mid]); check($code===302,'Admin corrects player statistics');
 check((int)one('SELECT updated_by FROM player_match_stats WHERE match_id=? AND player_id=?',[$mid,$pid])['updated_by']===1,'Stats record editor');
 check(!array_filter(mismatches(),fn($m)=>(int)$m['id']===$mid),'Mismatch clears after correction');
+[$code,$body]=$admin->request('admin-stats',[],['id'=>$mid]);
+check(str_contains($body,'Lưu toàn bộ') && str_contains($body,'players[1][goals]'),'Bulk statistics form rendered');
+$bulk=['action'=>'stats-all','match_id'=>$mid,'players'=>[1=>['goals'=>'1','assists'=>'2'],2=>['goals'=>'2','assists'=>'1']]];
+[$code]=$admin->request('admin-stats',$bulk,['id'=>$mid]);
+check($code===302 && (int)one('SELECT goals FROM player_match_stats WHERE match_id=? AND player_id=1',[$mid])['goals']===1 && (int)one('SELECT assists FROM player_match_stats WHERE match_id=? AND player_id=2',[$mid])['assists']===1,'Bulk saves multiple players');
+[$code]=$pclient->request('match',$bulk,['id'=>$mid]); check($code===403,'Bulk stats requires admin');
+[$code]=$admin->request('admin-stats',array_replace($bulk,['csrf'=>'bad']),['id'=>$mid]); check($code===403,'Bulk stats requires CSRF');
+$beforeBulk=query('SELECT player_id,goals,assists,updated_by FROM player_match_stats WHERE match_id=? ORDER BY player_id',[$mid]);
+foreach (['-1','1.5','1000','abc'] as $invalid) {
+    $bad=$bulk; $bad['players'][2]['goals']=$invalid;
+    [$code]=$admin->request('admin-stats',$bad,['id'=>$mid]); check($code===422,'Bulk rejects invalid number '.$invalid);
+}
+$bad=$bulk; $bad['players'][1]['goals']='9'; $bad['players'][2147483647]=['goals'=>'0','assists'=>'0'];
+[$code]=$admin->request('admin-stats',$bad,['id'=>$mid]);
+check($code===422 && query('SELECT player_id,goals,assists,updated_by FROM player_match_stats WHERE match_id=? ORDER BY player_id',[$mid])===$beforeBulk,'Unknown player rolls back entire bulk save');
+$single=$bulk; $single['player_id']=1; $single['players'][1]['goals']='4'; $single['players'][2]['goals']='8';
+[$code]=$admin->request('admin-stats',$single,['id'=>$mid]);
+check($code===302 && (int)one('SELECT goals FROM player_match_stats WHERE match_id=? AND player_id=1',[$mid])['goals']===4 && (int)one('SELECT goals FROM player_match_stats WHERE match_id=? AND player_id=2',[$mid])['goals']===2,'Row Save persists only selected player');
+$bad=$bulk; $bad['match_id']=$later;
+[$code]=$admin->request('admin-stats',$bad,['id'=>$later]); check($code===422,'Bulk stats blocked before Completed');
+// Restore this fixture for the existing aggregation checks below.
+run('DELETE FROM player_match_stats WHERE match_id=? AND player_id IN (1,2)',[$mid]);
 $nonparticipant=new Client(); $nonparticipant->login('player24','Player123!');
 [$code]=$nonparticipant->request('match',$stats,['id'=>$mid]); check($code===422,'Nonparticipant cannot enter stats');
 $before=team_stats(); check((int)$before['matches']===9 && (int)$before['wins']===6 && (int)$before['draws']===2 && (int)$before['losses']===1,'Team W/D/L aggregates correct');
