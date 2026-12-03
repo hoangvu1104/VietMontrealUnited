@@ -309,3 +309,13 @@ Theo tài khoản FTP được người dùng cung cấp, chuyển workflow từ
 - Tệp Git phase: chỉ docs/CODEX-PROGRESS.md; checkpoint commit/push [skip ci] để không deploy lại. Các thay đổi local có sẵn trong layout, club-theme.css và checkpoint production cũ được giữ ngoài commit.
 - Blocker/remaining: không có blocker cho yêu cầu này. Không thay database/schema và không tạo/xóa/sửa dữ liệu production. Việc kiểm thử Admin của yêu cầu trước vẫn độc lập, không được đánh dấu PASS ở đây.
 - Chính xác bước tiếp: phase này hoàn tất; không cần bước kỹ thuật bổ sung cho deploy/responsive đã yêu cầu.
+
+
+## 2026-12-02 — Bỏ Matches trong Player statistics
+
+- Mục tiêu/phase: hoàn tất bỏ chỉ số Matches ở bảng/thẻ và nút sắp xếp Player statistics theo ảnh người dùng; giữ Goals, Assists, G+A.
+- Thay đổi: app/views/statistics.php loại played khỏi $columns. Cùng danh sách này điều khiển sort buttons, table header và các giá trị trong từng row/card. URL sort=played cũ dùng fallback Goals hiện có. Không thay rankings(), SQL, database hoặc tổng Matches played của đội ở metrics.
+- Verification: php -l app/views/statistics.php PASS; 128 Edge/HTTP checks PASS trên database/bản sao test riêng tại 8797: 3 nút sort, 5 cột gồm #/Player/Goals/Assists/G+A, Matches vắng mặt, dữ liệu ba chỉ số của mọi cầu thủ khớp trước thay đổi, fallback URL cũ, không tràn ngang ở 320/390/768/1440px. Đã xem ảnh thẻ 390px. Script/ảnh: var/remove-player-matches-20261202/. git diff --check PASS.
+- Release build NOT_APPLICABLE (PHP); unit suite độc lập NOT_RUN (không có cấu hình). Bộ hồi quy toàn ứng dụng không chạy lại cho thay đổi một danh sách hiển thị; regression/HTTP/browser tập trung nêu trên đã thực thi. Production smoke NOT_RUN, chưa deploy.
+- Files phase: app/views/statistics.php và checkpoint này. Git trước phase main/origin main 7e25711; commit/push [skip ci]. Thay đổi local có sẵn của layout, club-theme.css và checkpoint cũ được giữ riêng.
+- Không có blocker local; không xóa dữ liệu số trận và không sửa nghiệp vụ. Hành động tiếp: chỉ khi được duyệt, deploy commit này và kiểm tra Player statistics trên hosting.

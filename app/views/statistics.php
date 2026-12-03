@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__.'/components.php';
 $sort = is_string($_GET['sort'] ?? null) ? $_GET['sort'] : 'goals';
-$columns = ['played'=>'Matches', 'goals'=>'Goals', 'assists'=>'Assists', 'contributions'=>'G+A'];
+$columns = ['goals'=>'Goals', 'assists'=>'Assists', 'contributions'=>'G+A'];
 if (!array_key_exists($sort, $columns)) $sort = 'goals';
 ?>
 <div class="statistics-page">
