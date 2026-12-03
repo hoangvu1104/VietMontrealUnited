@@ -319,3 +319,13 @@ Theo tài khoản FTP được người dùng cung cấp, chuyển workflow từ
 - Release build NOT_APPLICABLE (PHP); unit suite độc lập NOT_RUN (không có cấu hình). Bộ hồi quy toàn ứng dụng không chạy lại cho thay đổi một danh sách hiển thị; regression/HTTP/browser tập trung nêu trên đã thực thi. Production smoke NOT_RUN, chưa deploy.
 - Files phase: app/views/statistics.php và checkpoint này. Git trước phase main/origin main 7e25711; commit/push [skip ci]. Thay đổi local có sẵn của layout, club-theme.css và checkpoint cũ được giữ riêng.
 - Không có blocker local; không xóa dữ liệu số trận và không sửa nghiệp vụ. Hành động tiếp: chỉ khi được duyệt, deploy commit này và kiểm tra Player statistics trên hosting.
+
+
+## 2026-12-02 — Ẩn cầu thủ có cả Goals và Assists bằng 0
+
+- Mục tiêu/phase: hoàn tất yêu cầu bổ sung trong lúc bỏ Matches. Player statistics chỉ hiển thị cầu thủ có goals > 0 hoặc assists > 0; loại khi cả hai bằng 0.
+- Thay đổi app/views/statistics.php: lọc kết quả rankings($sort) vào $rankedPlayers, giữ thứ tự sort và đánh rank liên tục từ 1. Giữ cầu thủ chỉ ghi bàn hoặc chỉ kiến tạo; không sửa SQL, dữ liệu hoặc cách tính thống kê ở các trang khác.
+- Verification: PHP lint PASS; 144 Edge/HTTP regression checks PASS tại 320/390/768/1440px trên site/database test riêng. Xác minh ẩn cả hai bằng 0, giữ goal-only/assist-only, giá trị ba chỉ số không đổi, rank liên tục, 3 sort/5 cột, fallback sort=played, không tràn ngang. Fixture assist-only chỉ ghi vào vmu_readability_test; không ghi production. Script/ảnh nằm var/remove-player-matches-20261202/filter-check.cjs và statistics-*.png. git diff --check PASS.
+- Release build NOT_APPLICABLE (PHP), unit suite độc lập NOT_RUN (không cấu hình), không chạy lại toàn bộ regression app; regression tập trung đã thực thi. Production verification NOT_RUN vì chưa deploy.
+- Files: app/views/statistics.php và checkpoint này. Git trước bổ sung: main/origin main 35ae7a7 (bỏ Matches). Commit/push bổ sung dùng [skip ci], giữ thay đổi local có sẵn riêng. Không có blocker local.
+- Hành động tiếp theo: khi được duyệt, deploy commit mới nhất (gồm cả bỏ Matches và lọc cầu thủ 0/0), kiểm tra Player statistics trên hosting. Không tự deploy.

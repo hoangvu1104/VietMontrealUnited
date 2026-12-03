@@ -3,6 +3,12 @@ require_once __DIR__.'/components.php';
 $sort = is_string($_GET['sort'] ?? null) ? $_GET['sort'] : 'goals';
 $columns = ['goals'=>'Goals', 'assists'=>'Assists', 'contributions'=>'G+A'];
 if (!array_key_exists($sort, $columns)) $sort = 'goals';
+$rankedPlayers = [];
+foreach (rankings($sort) as $player) {
+    if ((int)$player['goals'] > 0 || (int)$player['assists'] > 0) {
+        $rankedPlayers[] = $player;
+    }
+}
 ?>
 <div class="statistics-page">
     <?php metric_cards(); ?>
@@ -23,7 +29,7 @@ if (!array_key_exists($sort, $columns)) $sort = 'goals';
                     <?php endforeach; ?>
                 </tr></thead>
                 <tbody>
-                    <?php foreach (rankings($sort) as $i=>$p): ?>
+                    <?php foreach ($rankedPlayers as $i=>$p): ?>
                         <tr>
                             <td class="statistics-rank"><?= $i+1 ?></td>
                             <td class="statistics-player"><a class="table-player" href="<?= url('profile',['id'=>$p['id']]) ?>"><?= avatar($p) ?><span><?= e($p['full_name']) ?><small>#<?= e($p['jersey_number']) ?></small></span></a></td>
