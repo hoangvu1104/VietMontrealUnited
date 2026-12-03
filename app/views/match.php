@@ -1,4 +1,5 @@
 <?php require_once __DIR__.'/components.php'; $m=match_by_id((int)($_GET['id'] ?? 0)); ?>
+<div class="match-content">
 <div class="match-detail-card"><?php match_card($m,$m['status']!=='Completed',true); ?></div>
 <div class="detail-meta"><?= badge($m['status']) ?> <span><?= e($m['match_date']) ?> · <?= e(substr($m['match_time'],0,5)) ?> · America/Toronto</span><?php if(is_admin()): ?><a href="<?= url('admin-match-edit',['id'=>$m['id']]) ?>">Edit match ↗</a><?php endif; ?></div>
 <?php if ($m['status'] === 'Completed'): $videos = match_highlights((int)$m['id']); ?>
@@ -30,3 +31,5 @@
 <div class="section-heading"><h2>Match squad</h2><?php if(is_admin()): ?><a href="<?= url('admin-attendance',['id'=>$m['id']]) ?>">Manage attendance ↗</a><?php endif; ?></div>
 <div class="attendance-grid"><?php foreach(['YES'=>'Playing','NO'=>'Not playing','MAYBE'=>'Maybe','NO_RESPONSE'=>'Waiting for response'] as $status=>$label): $list=array_filter($att,fn($p)=>$p['response']===$status && ($p['is_active'] || $p['response']!=='NO_RESPONSE')); ?><section class="panel"><h3><?= e($label) ?> <span class="count-pill"><?= count($list) ?></span></h3><?php foreach($list as $p): ?><a class="attendance-player" href="<?= url('profile',['id'=>$p['id']]) ?>"><span class="jersey">#<?= e($p['jersey_number']) ?></span><?= e($p['full_name']) ?></a><?php endforeach; if(!$list): ?><p class="empty small">Chưa có cầu thủ.</p><?php endif; ?></section><?php endforeach; ?></div>
 <?php endif; ?>
+
+</div>

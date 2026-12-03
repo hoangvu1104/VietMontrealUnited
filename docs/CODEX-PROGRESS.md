@@ -283,3 +283,16 @@ Theo tài khoản FTP được người dùng cung cấp, chuyển workflow từ
 - Build Release: NOT_APPLICABLE cho PHP. Regression/integration local không chạy lại vì chỉ deploy đúng commit đã qua 293 checks; hosting authenticated functionality PENDING. Không chạy SQL hoặc thay dữ liệu production.
 - Git: chỉ bổ sung checkpoint này; các thay đổi local có sẵn ở layout, club-theme.css và checkpoint production cũ được giữ nguyên. Checkpoint deploy được commit/push riêng với [skip ci]; kiểm thử Admin chưa hoàn tất.
 - Chính xác bước tiếp: người dùng đăng nhập Edge để xác minh mặc định 09:30 và nút Lưu toàn bộ. Chỉ thực thi tạo/lưu/xóa trận TEST nếu nhận cho phép cụ thể; ghi kết quả cuối cùng rồi commit/push checkpoint [skip ci].
+
+
+## 2026-12-02 — Thiết kế Match Detail và Statistics dễ đọc, responsive
+
+- Mục tiêu/phase: hoàn tất tăng chữ/nội dung Match Detail, đặc biệt Goals/Assists, và trang Statistics; không đổi nghiệp vụ, schema, data production hoặc deploy.
+- Match Detail: vùng báo cáo rộng tối đa 1040px, tên đội 20–28px, tỉ số 44–64px, ngày/địa điểm 16–18px, metadata/inputs/buttons dễ đọc. Mobile đưa tỉ số lên trên hai đội, Goals/Assists thành một cột.
+- components.php::match_card giữ match_stats() và dữ liệu cũ, đổi markup Goals/Assists thành hai section có danh sách; tên cầu thủ 18px, tổng 24px trong ô màu tương phản, tự xuống dòng tên dài. Component dùng chung nên Home Last Match cũng được cải thiện.
+- Statistics: metrics lớn hơn; tên 18px, tổng 22–24px, nhấn Goals/Assists; giữ rankings() và các cột/sort hiện hành. Bổ sung liên kết sắp xếp dễ chạm >=44px. <=580px table thành thẻ từng cầu thủ với nhãn chỉ số, không cần kéo ngang. Header/caption/scope được giữ cho cấu trúc bảng.
+- Tệp phase: app/views/components.php, app/views/match.php, app/views/statistics.php, public/assets/app.css, app/views/layout.php (chỉ đổi app.css cache version), docs/CODEX-PROGRESS.md. Không thêm dependency. Không stage thay đổi local có sẵn ở club-theme.css, theme cache v5 trong layout hoặc checkpoint production cũ.
+- Verification: 35 PHP lint PASS; 293 regression/integration HTTP checks PASS trên bản sao runtime và database MariaDB vmu_readability_test riêng (3318, HTTP 8797). 79 Edge headless checks PASS ở 320/390/768/1024/1440px: Completed, Upcoming, Home, Statistics, font, sort, không tràn ngang trang, tên rất dài và tổng 999. Đã xem trực quan ảnh Match Detail desktop/mobile và Statistics mobile; ảnh/script/log tại var/readability-20261202/. Tăng tương phản metadata sau visual review và chạy lại 79 checks PASS. git diff --check PASS.
+- Release build: NOT_APPLICABLE cho PHP. Unit suite độc lập: NOT_RUN vì không có cấu hình suite. Production smoke: NOT_RUN vì phase chỉ thay đổi source; không tự deploy. Không chạy lại dữ liệu production.
+- Git trước phase: main/origin main 5ad9929. Stage riêng đúng phase và commit/push [skip ci]; giữ các thay đổi local đã có. Không có blocker local; kiểm tra Admin của deploy 0cdbcd3 vẫn là việc tồn đọng riêng, không được coi là PASS ở phase này.
+- Chính xác bước tiếp: khi người dùng duyệt, deploy commit giao diện mới qua workflow GoDaddy và kiểm tra Match Detail/Statistics trên điện thoại và desktop. Không tự bắt đầu deploy.

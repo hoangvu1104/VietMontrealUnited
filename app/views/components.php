@@ -12,7 +12,24 @@ function match_card(array $m,bool $next=false,bool $detail=false): void {
     }
     echo '</div><div class="match-location">⌖ '.'<a href="'.e(MATCH_VENUE_MAP_URL).'" target="_blank" rel="noopener noreferrer">'.e(MATCH_VENUE_NAME).'</a><small>'.e(MATCH_VENUE_ADDRESS).'</small><a class="venue-directions" href="'.e(MATCH_VENUE_MAP_URL).'" target="_blank" rel="noopener noreferrer">Get Directions ↗</a>'.'</div>';
     if ($next) { $c=attendance_counts((int)$m['id']); echo '<div class="attendance-strip"><span><i class="live-dot"></i><strong>'.$c['YES'].'</strong> confirmed</span><span>'.$c['NO'].' unavailable</span><span>'.($c['NO_RESPONSE']+$c['MAYBE']).' pending</span></div>'; }
-    else { $stats=match_stats((int)$m['id']); echo '<div class="scoring-summary">'; foreach(['goals'=>'⚽ Goals','assists'=>'↗ Assists'] as $key=>$label) { echo '<div><small>'.$label.'</small>'; $found=false; foreach($stats as $s) if($s[$key]>0) { $found=true; echo '<span>'.e($s['full_name']).' <b>'.e($s[$key]).'</b></span>'; } if(!$found) echo '<span>Chưa có thống kê</span>'; echo '</div>'; } echo '</div>'; }
+    else {
+        $stats = match_stats((int)$m['id']);
+        echo '<div class="scoring-summary">';
+        foreach (['goals'=>'⚽ Goals', 'assists'=>'↗ Assists'] as $key=>$label) {
+            echo '<section class="scoring-group"><h3>'.e($label).'</h3><ul class="scoring-list">';
+            $found = false;
+            foreach ($stats as $s) {
+                if ($s[$key] > 0) {
+                    $found = true;
+                    echo '<li><span class="scorer-name">'.e($s['full_name']).'</span><strong class="scorer-total">'.e($s[$key]).'</strong></li>';
+                }
+            }
+            echo '</ul>';
+            if (!$found) echo '<p class="scoring-empty">Chưa có thống kê</p>';
+            echo '</section>';
+        }
+        echo '</div>';
+    }
     echo '<a class="card-link" href="'.url('match',['id'=>$m['id']]).'">'.($next?'View match & attendance':'View match report').' <span>↗</span></a></div>';
 }
 function leaderboard(string $sort,string $title,string $subtitle): void { $rows=array_slice(rankings($sort),0,5); echo '<section class="panel">'; section_heading($title,url('statistics',['sort'=>$sort])); echo '<p class="panel-subtitle">'.e($subtitle).'</p><div class="leaderboard">'; foreach($rows as $i=>$p) echo '<a class="leader-row" href="'.url('profile',['id'=>$p['id']]).'"><span class="rank">'.str_pad((string)($i+1),2,'0',STR_PAD_LEFT).'</span>'.avatar($p).'<span class="player-name">'.e($p['full_name']).'<small>#'.e($p['jersey_number']).'</small></span><strong class="leader-total">'.e($p[$sort]).'</strong></a>'; if(!$rows) echo '<p class="empty">Chưa có cầu thủ.</p>'; echo '</div></section>'; }

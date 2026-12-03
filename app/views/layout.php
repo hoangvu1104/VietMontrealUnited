@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?= e($title.' · '.club()) ?></title><meta name="theme-color" content="#073649"><link rel="icon" type="image/jpeg" href="assets/images/club-logo.jpg"><link rel="stylesheet" href="assets/bootstrap.min.css"><link rel="stylesheet" href="assets/app.css?v=club-2022"><link rel="stylesheet" href="assets/club-theme.css?v=4"><script src="assets/app.js" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?= e($title.' · '.club()) ?></title><meta name="theme-color" content="#073649"><link rel="icon" type="image/jpeg" href="assets/images/club-logo.jpg"><link rel="stylesheet" href="assets/bootstrap.min.css"><link rel="stylesheet" href="assets/app.css?v=readable-stats-20261202"><link rel="stylesheet" href="assets/club-theme.css?v=4"><script src="assets/app.js" defer></script></head>
 <body>
 <aside class="sidebar" id="navigation">
 <a href="<?= url() ?>" class="brand"><img class="brand-logo" src="assets/images/club-logo.jpg" alt="Logo Viet Montreal United" width="48" height="48"><span><span class="brand-name">Viet Montreal United</span><small>FOOTBALL CLUB</small></span></a>
