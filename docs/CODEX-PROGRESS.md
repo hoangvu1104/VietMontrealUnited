@@ -329,3 +329,14 @@ Theo tài khoản FTP được người dùng cung cấp, chuyển workflow từ
 - Release build NOT_APPLICABLE (PHP), unit suite độc lập NOT_RUN (không cấu hình), không chạy lại toàn bộ regression app; regression tập trung đã thực thi. Production verification NOT_RUN vì chưa deploy.
 - Files: app/views/statistics.php và checkpoint này. Git trước bổ sung: main/origin main 35ae7a7 (bỏ Matches). Commit/push bổ sung dùng [skip ci], giữ thay đổi local có sẵn riêng. Không có blocker local.
 - Hành động tiếp theo: khi được duyệt, deploy commit mới nhất (gồm cả bỏ Matches và lọc cầu thủ 0/0), kiểm tra Player statistics trên hosting. Không tự deploy.
+
+
+## 2026-12-02 — Deploy bỏ Matches và lọc Player statistics
+
+- Mục tiêu/phase: hoàn tất deploy chính xác ccf078dd3ac6d9d8ec67b0977dac8452fefe2767 và kiểm tra Player statistics trên hosting bằng thao tác chỉ đọc.
+- Deployment: xác minh remote main đúng SHA trước dispatch. GitHub Actions run 47006484216, job 143912894644 completed/success; log checkout xác nhận đúng SHA. PHP lint, allowlist validation, FTPS upload 34 tệp PASS; giữ config máy chủ/uploads.
+- Production verification: 211 Edge/HTTP checks PASS ở 320/390/768/1440px. Bảng/thẻ không còn Matches, còn 3 sort và 5 cột (#, Player, Goals, Assists, G+A). Danh sách từ 24 còn 9 cầu thủ, ẩn đúng 15 người 0/0. Giữ cả 3 cầu thủ chỉ có Goals và 3 chỉ có Assists; ba chỉ số của tất cả 9 người khớp snapshot trước deploy. Thứ hạng 1..9 liên tục, ba sort giảm dần đúng, URL sort=played fallback Goals. Không tràn ngang, mobile dạng thẻ/desktop dạng bảng, HTTP 200 và không có lỗi PHP/JavaScript.
+- Đã xem ảnh thực tế Statistics 390px và 1440px. Script, snapshot before.html, results.json, log và ảnh tại var/deploy-player-statistics-20261202/. Snapshot chỉ dùng local để đối chiếu, không commit dữ liệu cầu thủ.
+- Release build NOT_APPLICABLE (PHP); workflow lint đã thực thi. Không chạy lại unit/regression toàn ứng dụng vì chỉ deploy commit đã kiểm thử; regression/smoke production tập trung đã thực thi. Không chạy SQL hoặc tạo/sửa/xóa dữ liệu production.
+- Files phase: chỉ docs/CODEX-PROGRESS.md; commit/push [skip ci] không deploy lại. Giữ thay đổi local có sẵn ở layout, club-theme.css và checkpoint production cũ ngoài commit.
+- Không có blocker/remaining trong yêu cầu này. Chính xác bước tiếp: phase hoàn tất, không cần bước kỹ thuật bổ sung cho Player statistics đã yêu cầu.
