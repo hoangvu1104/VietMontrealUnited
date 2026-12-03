@@ -296,3 +296,16 @@ Theo tài khoản FTP được người dùng cung cấp, chuyển workflow từ
 - Release build: NOT_APPLICABLE cho PHP. Unit suite độc lập: NOT_RUN vì không có cấu hình suite. Production smoke: NOT_RUN vì phase chỉ thay đổi source; không tự deploy. Không chạy lại dữ liệu production.
 - Git trước phase: main/origin main 5ad9929. Stage riêng đúng phase và commit/push [skip ci]; giữ các thay đổi local đã có. Không có blocker local; kiểm tra Admin của deploy 0cdbcd3 vẫn là việc tồn đọng riêng, không được coi là PASS ở phase này.
 - Chính xác bước tiếp: khi người dùng duyệt, deploy commit giao diện mới qua workflow GoDaddy và kiểm tra Match Detail/Statistics trên điện thoại và desktop. Không tự bắt đầu deploy.
+
+
+## 2026-12-02 — Deploy và kiểm tra responsive Match Detail / Statistics
+
+- Mục tiêu/phase: hoàn tất deploy đúng commit 9a157642d336a2e48b0f5bb3eb1288136fed9747 và xác minh responsive trên hosting, chỉ đọc dữ liệu.
+- Deploy: remote main đúng SHA trước workflow_dispatch. GitHub Actions run 47001641749, job 143895613143 completed/success. Log checkout xác nhận SHA; PHP lint, deployment allowlist và upload FTPS PASS, 34 tệp. Cấu hình máy chủ/uploads được giữ nguyên. CSS tải qua HTTPS khớp từng byte với app.css của commit 9a15764.
+- Production verification: 142 Edge headless checks PASS tại 320,390,768,1024,1440px trên Statistics và hai Match Detail công khai. HTTP 200, không có lỗi PHP/pageerror/HTTP 5xx, không tràn ngang trang. Xác minh tên cầu thủ >=18px, số Goals/Assists >=24px; một cột Goals/Assists trên mobile và hai cột trên desktop. Statistics thành thẻ <=580px, bảng trên kích thước lớn; bốn sort Matches/Goals/Assists/G+A giữ số hàng và có thứ tự giảm dần đúng.
+- Visual review: đã xem ảnh hosting Match Detail 390px/1440px và Statistics cards 390px; chữ/số rõ, tên đội xuống dòng trong cột. Ảnh/script/results.json và smoke-final logs nằm trong var/deploy-responsive-20261202/.
+- Hai lần chạy đầu phát hiện sai timing/assumption của script đo (CSS chưa tải xong sau sort, CSS Grid auto-fit chứa track 0px). Đã đợi networkidle và chỉ đếm track có chiều rộng >0; chạy lại toàn bộ PASS. Không sửa mã ứng dụng hoặc dữ liệu để xử lý hai kết quả này.
+- Release build: NOT_APPLICABLE cho PHP. Workflow PHP lint đã thực thi PASS; local unit/regression không chạy lại vì chỉ deploy commit đã kiểm thử ở phase trước. Smoke responsive production đã chạy; không kiểm thử phát video hoặc các thao tác Admin ghi dữ liệu ngoài phạm vi.
+- Tệp Git phase: chỉ docs/CODEX-PROGRESS.md; checkpoint commit/push [skip ci] để không deploy lại. Các thay đổi local có sẵn trong layout, club-theme.css và checkpoint production cũ được giữ ngoài commit.
+- Blocker/remaining: không có blocker cho yêu cầu này. Không thay database/schema và không tạo/xóa/sửa dữ liệu production. Việc kiểm thử Admin của yêu cầu trước vẫn độc lập, không được đánh dấu PASS ở đây.
+- Chính xác bước tiếp: phase này hoàn tất; không cần bước kỹ thuật bổ sung cho deploy/responsive đã yêu cầu.
